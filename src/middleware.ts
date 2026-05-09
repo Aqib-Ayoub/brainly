@@ -1,5 +1,6 @@
 import type { NextFunction } from "express";
-import { JWT_PASSWORD } from "./config.js";
+// import { JWT_PASSWORD } from "./config.js";
+const JWT_PASSWORD = '123123123';
 import jwt from 'jsonwebtoken';
 
 export const userMiddleware = (req: Request, res: Response, next: NextFunction)=>{

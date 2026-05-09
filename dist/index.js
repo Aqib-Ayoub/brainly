@@ -46,9 +46,20 @@ app.post('/api/v1/content', userMiddleware, async (req, res) => {
     });
     res.status(200).json({ message: 'Content Added' });
 });
-app.get('/api/v1/content', (req, res) => {
+// @ts-ignore
+app.get('/api/v1/content', userMiddleware, async (req, res) => {
+    // @ts-ignores
+    const userId = req.userId;
+    const content = await ContentModel.find({ userId }).populate('userId', 'username');
+    res.json(content);
 });
-app.delete('/api/v1/signup', (req, res) => {
+// @ts-ignore
+app.delete('/api/v1/delete', userMiddleware, async (req, res) => {
+    const contentId = req.body.contentId;
+    await ContentModel.deleteMany({ contentId,
+        // @ts-ignore
+        userId: req.userId, });
+    res.json({ message: 'Content Deleted' });
 });
 app.post('/api/v1/brain/share', (req, res) => {
 });
