@@ -2,9 +2,10 @@
 import express from 'express';
 import jwt from 'jsonwebtoken';
 // import jwt from 'jsonwebtoken';
-import { ContentModel, UserModel } from './db.js';
+import { ContentModel, LinkModel, UserModel } from './db.js';
 import { JWT_PASSWORD } from './config.js';
 import { userMiddleware } from './middleware.js';
+import { random } from './utils.js';
 
 
 const app = express();
@@ -74,10 +75,48 @@ app.delete('/api/v1/delete', userMiddleware, async(req, res) => {
     res.json({ message: 'Content Deleted' })
 
 })
-app.post('/api/v1/brain/share', (req, res) => {
+// @ts-ignore
+app.post('/api/v1/brain/share', userMiddleware, async (req, res) => {
+    const share = req.body.share;
+    if (share) {
+        await LinkModel.create({
+            //@ts-ignore
+            userId: req.userId,
+            //@ts-ignore
+            hash: random(10)
+        })
+    } else { 
+        await LinkModel.deleteOne({
+            //@ts-ignore
+            userId: req.userId
+        })
+    }
+    res.json({message: 'Share Link Updated'})
 
 })
-app.post('/api/v1/brain/:shareLink', (req, res) => {
+app.post('/api/v1/brain/:shareLink', async (req, res) => {
+    const hash = req.params.shareLink;
+    const link = await  LinkModel.findOne(
+        {hash}
+    )
+    if (!link) { 
+        res.status(411).json({ message: 'Invalid Link' })
+        return;
+    }
+    const content = await ContentModel.find({
+        // @ts-ignore
+        userId: link.userId
+    })
+    const user = await UserModel.findOne({
+        // @ts-ignore
+        userId: link.userId
+    })
+    res.json(
+        {
+            username: user?.username,
+            content: content,
+        }
+    )
 
 })
 app.listen(3000, () => console.log('app is listning on port 3000'))
