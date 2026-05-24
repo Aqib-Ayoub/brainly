@@ -79,19 +79,32 @@ app.delete('/api/v1/delete', userMiddleware, async(req, res) => {
 app.post('/api/v1/brain/share', userMiddleware, async (req, res) => {
     const share = req.body.share;
     if (share) {
+        const exsistingLink = await LinkModel.findOne({
+            // @ts-ignore
+            userId: req.userId
+        });
+        if (exsistingLink) { 
+            res.json({
+                hash: exsistingLink.hash,
+            })
+                return;
+        }
+        const hash = random(10);
         await LinkModel.create({
             //@ts-ignore
             userId: req.userId,
             //@ts-ignore
-            hash: random(10)
-        })
+            hash: hash
+        });
+        res.json({ message: '/share/'+hash })
     } else { 
         await LinkModel.deleteOne({
             //@ts-ignore
             userId: req.userId
-        })
+        });
+        res.json({message: 'Share Link Deleted'})
     }
-    res.json({message: 'Share Link Updated'})
+   
 
 })
 app.post('/api/v1/brain/:shareLink', async (req, res) => {
@@ -109,7 +122,7 @@ app.post('/api/v1/brain/:shareLink', async (req, res) => {
     })
     const user = await UserModel.findOne({
         // @ts-ignore
-        userId: link.userId
+        _id: link.userId
     })
     res.json(
         {
